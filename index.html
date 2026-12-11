@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#234a78">
+<title>線形代数学 学習進捗</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;--blue:#234a78;--pale:#eaf1fa;--line:#dce3eb;--muted:#64748b;--bg:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172033;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--blue);color:white;padding:22px max(18px,calc((100% - 850px)/2))}
+header small{opacity:.8;letter-spacing:.08em}header h1{font-size:clamp(23px,5vw,32px);margin:6px 0}
+main{max-width:850px;margin:20px auto;padding:0 14px 40px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;margin:14px 0;box-shadow:0 2px 8px #152b4810}
+.row{display:flex;justify-content:space-between;align-items:end;gap:12px}.muted{color:var(--muted)}.big{font-size:42px;font-weight:750;line-height:1.2}.track{height:12px;background:#e8edf3;border-radius:20px;overflow:hidden;margin:12px 0}.fill{height:100%;width:0;background:#3d83c6;border-radius:20px;transition:width .2s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{font-size:25px;font-weight:700;margin-top:4px}
+.chapter{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden;background:white}.chapter summary{cursor:pointer;padding:14px;font-weight:700;display:flex;justify-content:space-between;gap:10px}.lesson{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border-top:1px solid #edf0f4;font-size:15px}.lesson input{width:20px;height:20px;accent-color:var(--blue);flex-shrink:0;margin:0}.lesson input:checked+span{text-decoration:line-through;color:var(--muted)}
+.barrow{margin:12px 0}.barhead{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+button,.button{border:1px solid #cbd5e1;border-radius:9px;background:white;padding:10px 13px;font-size:14px;cursor:pointer;color:#172033}button.primary{background:var(--blue);color:white;border-color:var(--blue)}button:focus-visible,input:focus-visible{outline:3px solid #8bb8ed;outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:8px}.notice{font-size:13px;color:var(--muted);line-height:1.6}.hidden{display:none}
+@media(max-width:500px){.big{font-size:36px}.card{padding:14px}.row{align-items:center}}
+</style>
+</head>
+<body>
+<header><small>LINEAR ALGEBRA · STUDY TRACKER</small><h1>線形代数学 学習進捗</h1><div>全8章・25節の学習記録</div></header>
+<main>
+<section class="card">
+ <div class="row"><div><div class="muted">参考書全体の達成率</div><div class="big" id="percent">0%</div></div><div style="text-align:right"><b id="count">0</b> / 25 節完了<br><span class="muted">残り <span id="left">25</span> 節</span></div></div>
+ <div class="track"><div class="fill" id="totalBar"></div></div><div id="message" aria-live="polite">まずは最初の1節から始めましょう。</div>
+</section>
+<div class="stats"><section class="card"><div class="muted">完了した章</div><div class="stat"><span id="chapterDone">0</span> / 8</div></section><section class="card"><div class="muted">完了した節</div><div class="stat"><span id="lessonDone">0</span> / 25</div></section></div>
+<section class="card"><h2 style="font-size:19px;margin:0 0 12px">章ごとの進捗</h2><div id="bars"></div></section>
+<section class="card"><div class="row"><h2 style="font-size:19px;margin:0">学習チェックリスト</h2><button id="toggle">すべて開く</button></div><p class="notice">内容を理解し、参考書の問題もある程度自力で解けたらチェックしましょう。</p><div id="chapters"></div></section>
+<section class="card"><h2 style="font-size:19px;margin:0 0 8px">記録のバックアップ</h2><p class="notice">記録はこの端末のブラウザに自動保存されます。PCとiPhoneの記録を同じにしたい場合は、下の「書き出し」と「読み込み」で移せます。</p><div class="actions"><button class="primary" id="export">記録を書き出す</button><label class="button" for="importFile">記録を読み込む</label><input class="hidden" type="file" id="importFile" accept="application/json"></div><p class="notice" id="backupStatus" aria-live="polite"></p></section>
+<section class="card"><h2 style="font-size:19px;margin:0 0 8px">記録のリセット</h2><p class="notice">すべてのチェックを解除します。この操作は元に戻せません。</p><button id="reset">学習記録をリセット</button></section>
+<p class="notice">※このアプリは学習記録を端末内に保存します。ブラウザのデータを消去すると記録も消えるため、ときどきバックアップを書き出してください。</p>
+</main>
+<script>
+const data=[
+['行列',['はじめに：「線形」という言葉','行列の定義','行列の演算','行列の分割']],
+['連立1次方程式',['基本変形','連立1次方程式','正則行列']],
+['行列式',['置換','行列式','余因子展開','特別な形をした行列式','行列式の幾何学的意味']],
+['行列の指数関数',['行列の指数関数']],
+['ベクトル空間',['ベクトル空間','1次独立と1次従属','基底と次元','基底変換']],
+['線形写像',['線形写像','表現行列']],
+['行列の対角化',['固有値と固有ベクトル（その1）','固有値と固有ベクトル（その2）','対角化']],
+['対称行列の対角化',['内積空間','正規直交基底','対称行列の対角化']]
+];
+const key='linearAlgebraProgress_v1';
+let completed={};
+try{completed=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){completed={};}
+const chaptersEl=document.getElementById('chapters'),barsEl=document.getElementById('bars');
+const sectionNumbers=[[0,1,2,3],[4,5,6],[7,8,9,10,11],[12],[13,14,15,16],[17,18],[19,20,21],[22,23,24]];
+data.forEach((chapter,i)=>{
+ const details=document.createElement('details');details.className='chapter';if(i===0)details.open=true;
+ const summary=document.createElement('summary');const title=document.createElement('span');title.textContent=`${i+1}. ${chapter[0]}`;const stat=document.createElement('span');stat.className='muted';stat.id=`chstat${i}`;summary.append(title,stat);details.append(summary);
+ chapter[1].forEach((name,j)=>{
+  const label=document.createElement('label');label.className='lesson';
+  const input=document.createElement('input');input.type='checkbox';input.dataset.key=`${i}-${j}`;input.checked=!!completed[input.dataset.key];
+  const text=document.createElement('span');text.textContent=`§${sectionNumbers[i][j]}　${name}`;
+  input.addEventListener('change',()=>{completed[input.dataset.key]=input.checked;save();update();});
+  label.append(input,text);details.append(label);
+ });chaptersEl.append(details);
+ const row=document.createElement('div');row.className='barrow';row.innerHTML=`<div class="barhead"><span>${i+1}. ${chapter[0]}</span><span class="muted" id="bartext${i}">0/${chapter[1].length}</span></div><div class="track"><div class="fill" id="bar${i}"></div></div>`;barsEl.append(row);
+});
+function save(){try{localStorage.setItem(key,JSON.stringify(completed));}catch(e){document.getElementById('backupStatus').textContent='自動保存できません。バックアップを書き出してください。';}}
+function update(){
+ let total=0,finished=0;
+ data.forEach((ch,i)=>{let n=0;ch[1].forEach((_,j)=>{if(completed[`${i}-${j}`])n++;});total+=n;if(n===ch[1].length)finished++;document.getElementById(`chstat${i}`).textContent=`${n}/${ch[1].length}`;document.getElementById(`bartext${i}`).textContent=`${n}/${ch[1].length}`;document.getElementById(`bar${i}`).style.width=`${Math.round(n/ch[1].length*100)}%`;});
+ const pct=Math.round(total/25*100);document.getElementById('percent').textContent=pct+'%';document.getElementById('count').textContent=total;document.getElementById('left').textContent=25-total;document.getElementById('chapterDone').textContent=finished;document.getElementById('lessonDone').textContent=total;document.getElementById('totalBar').style.width=pct+'%';
+ document.getElementById('message').textContent=total===25?'🎉 全25節達成！おめでとうございます！':total===0?'まずは最初の1節から始めましょう。':pct<25?'いいスタートです。少しずつ積み重ねましょう。':pct<50?'順調です！着実に進んでいます。':pct<75?'半分を超えました。この調子です！':'ゴールが近づいています。あと少し！';
+}
+document.getElementById('toggle').addEventListener('click',function(){const all=[...chaptersEl.querySelectorAll('details')],open=all.some(x=>!x.open);all.forEach(x=>x.open=open);this.textContent=open?'すべて閉じる':'すべて開く';});
+document.getElementById('reset').addEventListener('click',()=>{if(!confirm('すべての学習チェックを解除しますか？'))return;completed={};chaptersEl.querySelectorAll('input').forEach(x=>x.checked=false);save();update();});
+document.getElementById('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'linear-algebra-tracker',version:1,completed},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='linear-algebra-progress.json';a.click();URL.revokeObjectURL(a.href);document.getElementById('backupStatus').textContent='バックアップファイルを書き出しました。';});
+document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj.completed||typeof obj.completed!=='object')throw new Error();completed={};data.forEach((ch,i)=>ch[1].forEach((_,j)=>{const k=`${i}-${j}`;if(obj.completed[k]===true)completed[k]=true;}));chaptersEl.querySelectorAll('input').forEach(x=>x.checked=!!completed[x.dataset.key]);save();update();document.getElementById('backupStatus').textContent='記録を読み込みました。';}catch(err){document.getElementById('backupStatus').textContent='ファイルを読み込めませんでした。正しいバックアップファイルを選んでください。';}e.target.value='';});
+update();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
